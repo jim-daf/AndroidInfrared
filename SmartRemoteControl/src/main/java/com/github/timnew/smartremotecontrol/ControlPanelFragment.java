@@ -43,8 +43,12 @@ public class ControlPanelFragment extends Fragment {
         WebSettings settings = panel.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setAllowContentAccess(true);
+        // Panel JS calls $.getJSON on a sibling file:// JSON file under
+        // file:///android_asset/panels/<name>/, which needs file-from-file
+        // XHR. allowUniversalAccessFromFileURLs is not needed because the
+        // panel never XHRs an http or https origin, and on minSdk it
+        // would let any panel exfiltrate to any host.
         settings.setAllowFileAccessFromFileURLs(true);
-        settings.setAllowUniversalAccessFromFileURLs(true);
 
         panel.addJavascriptInterface(emitter, "ir");
         panel.setWebViewClient(new WebViewClient() {
